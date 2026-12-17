@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>System — Личная система</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+    --bg-0: #0a0a0a;
+    --bg-1: #141414;
+    --bg-2: #1c1c1c;
+    --bg-3: #242424;
+    --border: #2a2a2a;
+    --border-hover: #3a3a3a;
+    --text-0: #ededed;
+    --text-1: #a3a3a3;
+    --text-2: #737373;
+    --text-3: #525252;
+    --accent: #ffffff;
+    --high: #dc2626;
+    --med: #d97706;
+    --low: #737373;
+    --success: #16a34a;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+    background: var(--bg-0);
+    color: var(--text-0);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+.app {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px;
+}
+
+/* Header */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 24px;
+}
+
+.logo {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.logo-mark {
+    width: 24px;
+    height: 24px;
+    background: var(--text-0);
+    color: var(--bg-0);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 13px;
+    border-radius: 4px;
+}
+
+.header-stats {
+    display: flex;
+    gap: 20px;
+    font-size: 13px;
+    color: var(--text-1);
+}
+
+.header-stat {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.header-stat strong {
+    color: var(--text-0);
+    font-weight: 600;
+}
+
+/* Navigation */
+.nav {
+    display: flex;
+    gap: 2px;
+    margin-bottom: 32px;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+}
+
+.nav-btn {
+    background: none;
+    border: none;
+    color: var(--text-2);
+    padding: 12px 16px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s;
+    white-space: nowrap;
+    font-family: inherit;
+}
+
+.nav-btn:hover {
+    color: var(--text-0);
+}
+
+.nav-btn.active {
+    color: var(--text-0);
+    border-bottom-color: var(--text-0);
+}
+
+/* Tabs */
+.tab { display: none; }
+.tab.active { display: block; }
+
+/* Section */
+.section-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-2);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+}
+
+/* Week Grid */
+.week-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 12px;
+    margin-bottom: 32px;
+}
+
+.day-card {
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    transition: border-color 0.15s;
+}
+
+.day-card:hover {
+    border-color: var(--border-hover);
+}
+
+.day-card.today {
+    border-color: var(--text-0);
+}
+
+.day-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+.day-title {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 2px;
+}
+
+.day-theme {
+    font-size: 12px;
+    color: var(--text-2);
+}
+
+.day-progress {
+    font-size: 12px;
+    color: var(--text-1);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Tasks */
+.task-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.task {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.1s;
+}
+
+.task:hover {
+    background: var(--bg-2);
+}
+
+.task-check {
+    width: 16px;
+    height: 16px;
+    min-width: 16px;
+    border: 1.5px solid var(--text-3);
+    border-radius: 4px;
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+}
+
+.task.done .task-check {
+    background: var(--text-0);
+    border-color: var(--text-0);
+}
+
+.task.done .task-check::after {
+    content: '';
+    width: 4px;
+    height: 8px;
+    border: solid var(--bg-0);
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg) translate(-1px, -1px);
+}
+
+.task-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.task-text {
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.task.done .task-text {
+    color: var(--text-3);
+    text-decoration: line-through;
+}
+
+.task-meta {
+    display: flex;
+    gap: 8px;
+    margin-top: 4px;
+    font-size: 11px;
+    color: var(--text-2);
+    align-items: center;
+}
+
+.priority-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.priority-high { background: var(--high); }
+.priority-med { background: var(--med); }
+.priority-low { background: var(--low); }
+
+.task-actions {
+    display: flex;
+    gap: 4px;
+    opacity: 0;
+    transition: opacity 0.15s;
+}
+
+.task:hover .task-actions {
+    opacity: 1;
+}
+
+.icon-btn {
+    background: none;
+    border: none;
+    color: var(--text-2);
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-family: inherit;
+}
+
+.icon-btn:hover {
+    background: var(--bg-3);
+    color: var(--text-0);
+}
+
+/* Subtasks */
+.subtasks {
+    margin-top: 6px;
+    margin-left: 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.subtask {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text-1);
+    padding: 3px 0;
+}
+
+.subtask.done {
+    color: var(--text-3);
+    text-decoration: line-through;
+}
+
+.subtask-check {
+    width: 12px;
+    height: 12px;
+    border: 1px solid var(--text-3);
+    border-radius: 3px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.subtask.done .subtask-check {
+    background: var(--text-2);
+    border-color: var(--text-2);
+}
+
+.subtask.done .subtask-check::after {
+    content: '';
+    width: 3px;
+    height: 6px;
+    border: solid var(--bg-0);
+    border-width: 0 1px 1px 0;
+    transform: rotate(45deg) translate(-1px, -1px);
+}
+
+/* Buttons */
+.btn {
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    color: var(--text-0);
+    padding: 8px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.15s;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn:hover {
+    background: var(--bg-3);
+    border-color: var(--border-hover);
+}
+
+.btn-primary {
+    background: var(--text-0);
+    color: var(--bg-0);
+    border-color: var(--text-0);
+}
+
+.btn-primary:hover {
+    background: var(--text-1);
+    border-color: var(--text-1);
+}
+
+.btn-ghost {
+    background: transparent;
+    border-color: transparent;
+    color: var(--text-1);
+}
+
+.btn-ghost:hover {
+    background: var(--bg-2);
+    color: var(--text-0);
+}
+
+.btn-danger {
+    color: var(--high);
+}
+
+.btn-danger:hover {
+    background: rgba(220, 38, 38, 0.1);
+}
+
+/* Habits */
+.habits-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 24px;
+}
+
+.habit-row {
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 16px;
+    align-items: center;
+}
+
+.habit-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.habit-name {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.habit-streak {
+    font-size: 12px;
+    color: var(--text-2);
+}
+
+.habit-calendar {
+    display: flex;
+    gap: 3px;
+}
+
+.habit-day {
+    width: 14px;
+    height: 14px;
+    background: var(--bg-3);
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.1s;
+}
+
+.habit-day.done {
+    background: var(--text-0);
+}
+
+.habit-day:hover {
+    transform: scale(1.2);
+}
+
+.add-habit {
+    display: flex;
+    gap: 8px;
+}
+
+.add-habit input {
+    flex: 1;
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    color: var(--text-0);
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-family: inherit;
+}
+
+.add-habit input:focus {
+    outline: none;
+    border-color: var(--text-2);
+}
+
+/* Focus Mode */
+.focus-mode {
+    min-height: 60vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px 20px;
+}
+
+.focus-task {
+    font-size: 28px;
+    font-weight: 500;
+    margin-bottom: 12px;
+    max-width: 600px;
+    letter-spacing: -0.5px;
+}
+
+.focus-day {
+    font-size: 13px;
+    color: var(--text-2);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 40px;
+}
+
+.focus-timer {
+    font-size: 80px;
+    font-weight: 200;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -4px;
+    margin-bottom: 32px;
+    color: var(--text-0);
+}
+
+.focus-controls {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 32px;
+}
+
+.focus-empty {
+    color: var(--text-2);
+    font-size: 14px;
+}
+
+.focus-select {
+    margin-top: 32px;
+    max-width: 500px;
+    width: 100%;
+}
+
+.focus-select-title {
+    font-size: 12px;
+    color: var(--text-2);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.focus-task-option {
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    padding: 12px 16px;
+    border-radius: 6px;
+    margin-bottom: 6px;
+    cursor: pointer;
+    text-align: left;
+    font-size: 13px;
+    transition: all 0.15s;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--text-0);
+    font-family: inherit;
+    width: 100%;
+}
+
+.focus-task-option:hover {
+    border-color: var(--border-hover);
+    background: var(--bg-2);
+}
+
+/* Stats */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin-bottom: 32px;
+}
+
+.stat-card {
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+}
+
+.stat-label {
+    font-size: 12px;
+    color: var(--text-2);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+}
+
+.stat-value {
+    font-size: 32px;
+    font-weight: 500;
+    letter-spacing: -1px;
+    font-variant-numeric: tabular-nums;
+}
+
+.stat-sub {
+    font-size: 12px;
+    color: var(--text-2);
+    margin-top: 4px;
+}
+
+.category-bars {
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 24px;
+}
+
+.category-bar {
+    margin-bottom: 14px;
+}
+
+.category-bar:last-child {
+    margin-bottom: 0;
+}
+
+.category-bar-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    font-size: 13px;
+}
+
+.category-bar-name {
+    color: var(--text-0);
+}
+
+.category-bar-value {
+    color: var(--text-2);
+    font-variant-numeric: tabular-nums;
+}
+
+.category-bar-track {
+    height: 4px;
+    background: var(--bg-3);
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+.category-bar-fill {
+    height: 100%;
+    background: var(--text-0);
+    border-radius: 2px;
+    transition: width 0.3s;
+}
+
+/* Achievements */
+.achievements-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 8px;
+}
+
+.achievement {
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 12px;
+    text-align: center;
+    opacity: 0.4;
+    transition: all 0.15s;
+}
+
+.achievement.unlocked {
+    opacity: 1;
+    border-color: var(--border-hover);
+}
+
+.achievement-icon {
+    font-size: 24px;
+    margin-bottom: 8px;
+}
+
+.achievement-name {
+    font-size: 12px;
+    font-weight: 500;
+    margin-bottom: 2px;
+}
+
+.achievement-desc {
+    font-size: 11px;
+    color: var(--text-2);
+}
+
+/* Diary */
+.diary-entry {
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 16px;
+}
+
+.diary-date {
+    font-size: 12px;
+    color: var(--text-2);
+    margin-bottom: 12px;
+}
+
+.diary-row {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 16px;
+    margin-bottom: 12px;
+    align-items: center;
+}
+
+.diary-label {
+    font-size: 13px;
+    color: var(--text-1);
+}
+
+.rating {
+    display: flex;
+    gap: 4px;
+}
+
+.rating-btn {
+    width: 28px;
+    height: 28px;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text-1);
+    cursor: pointer;
+    font-size: 12px;
+    font-family: inherit;
+    transition: all 0.1s;
+}
+
+.rating-btn:hover {
+    border-color: var(--border-hover);
+}
+
+.rating-btn.active {
+    background: var(--text-0);
+    color: var(--bg-0);
+    border-color: var(--text-0);
+}
+
+.diary-textarea {
+    width: 100%;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    color: var(--text-0);
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-family: inherit;
+    resize: vertical;
+    min-height: 60px;
+}
+
+.diary-textarea:focus {
+    outline: none;
+    border-color: var(--text-2);
+}
+
+/* Ideas Bank */
+.ideas-bank {
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 24px;
+}
+
+.idea-input-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.idea-input-row input {
+    flex: 1;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    color: var(--text-0);
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-family: inherit;
+}
+
+.idea-input-row input:focus {
+    outline: none;
+    border-color: var(--text-2);
+}
+
+.idea-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.idea-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    background: var(--bg-2);
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+.idea-time {
+    font-size: 11px;
+    color: var(--text-2);
+}
+
+/* Modal */
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(4px);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.modal.active {
+    display: flex;
+}
+
+.modal-content {
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    padding: 24px;
+    border-radius: 8px;
+    max-width: 500px;
+    width: 100%;
+}
+
+.modal-content h3 {
+    margin-bottom: 16px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.modal-content textarea {
+    width: 100%;
+    min-height: 200px;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    color: var(--text-0);
+    padding: 12px;
+    border-radius: 6px;
+    font-family: 'SF Mono', Monaco, monospace;
+    font-size: 12px;
+    margin-bottom: 16px;
+    resize: vertical;
+}
+
+.modal-content textarea:focus {
+    outline: none;
+    border-color: var(--text-2);
+}
+
+.modal-buttons {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+}
+
+/* Toast */
+.toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    padding: 12px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 2000;
+    max-width: 300px;
+}
+
+.toast.show {
+    transform: translateY(0);
+    opacity: 1;
+}
+
+/* Minimum mode banner */
+.min-mode-banner {
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+}
+
+.min-mode-banner.hidden {
+    display: none;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .app { padding: 16px; }
+    .header { flex-direction: column; gap: 12px; align-items: flex-start; }
+    .focus-task { font-size: 22px; }
+    .focus-timer { font-size: 56px; }
+    .diary-row { grid-template-columns: 1fr; gap: 6px; }
+    .habit-row { grid-template-columns: 1fr; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--bg-0); }
+::-webkit-scrollbar-thumb { background: var(--bg-3); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-3); }
+</style>
+</head>
+<body>
+<div class="app">
+    <header class="header">
+        <div class="logo">
+            <div class="logo-mark">S</div>
+            <span>System</span>
+        </div>
+        <div class="header-stats">
+            <div class="header-stat">Уровень <strong id="hdrLevel">1</strong></div>
+            <div class="header-stat">XP <strong id="hdrXP">0</strong></div>
+            <div class="header-stat">Серия <strong id="hdrStreak">0</strong> 🔥</div>
+        </div>
+    </header>
+
+    <nav class="nav">
+        <button class="nav-btn active" data-tab="tasks">Задачи</button>
+        <button class="nav-btn" data-tab="habits">Привычки</button>
+        <button class="nav-btn" data-tab="focus">Фокус</button>
+        <button class="nav-btn" data-tab="stats">Статистика</button>
+        <button class="nav-btn" data-tab="diary">Дневник</button>
+        <button class="nav-btn" data-tab="ideas">Банк идей</button>
+    </nav>
+
+    <!-- TASKS TAB -->
+    <div class="tab active" id="tab-tasks">
+        <div class="min-mode-banner" id="minModeBanner">
+            <span>Режим "Минимум": показана только главная задача дня</span>
+            <button class="btn btn-ghost" onclick="toggleMinMode()">Выключить</button>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <div class="section-title" style="margin: 0;">Неделя</div>
+            <div style="display: flex; gap: 8px;">
+                <button class="btn btn-ghost" onclick="toggleMinMode()">Минимум</button>
+            </div>
+        </div>
+        <div class="week-grid" id="weekGrid"></div>
+    </div>
+
+    <!-- HABITS TAB -->
+    <div class="tab" id="tab-habits">
+        <div class="section-title">Ежедневные привычки</div>
+        <div class="habits-list" id="habitsList"></div>
+        <div class="add-habit">
+            <input type="text" id="newHabitInput" placeholder="Новая привычка (например: пить 2л воды)">
+            <button class="btn btn-primary" onclick="addHabit()">Добавить</button>
+        </div>
+    </div>
+
+    <!-- FOCUS TAB -->
+    <div class="tab" id="tab-focus">
+        <div class="focus-mode" id="focusMode">
+            <div class="focus-day" id="focusDay">Сегодня</div>
+            <div class="focus-task" id="focusTask">Выбери одну задачу</div>
+            <div class="focus-timer" id="focusTimer">25:00</div>
+            <div class="focus-controls">
+                <button class="btn btn-primary" onclick="startFocus()">▶ Старт</button>
+                <button class="btn" onclick="pauseFocus()">⏸ Пауза</button>
+                <button class="btn" onclick="resetFocus()">↺ Сброс</button>
+            </div>
+            <div class="focus-select" id="focusSelect">
+                <div class="focus-select-title">Выбери задачу для фокуса</div>
+                <div id="focusOptions"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- STATS TAB -->
+    <div class="tab" id="tab-stats">
+        <div class="section-title">Общая статистика</div>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Задач выполнено</div>
+                <div class="stat-value" id="stTotal">0</div>
+                <div class="stat-sub">за все время</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Всего XP</div>
+                <div class="stat-value" id="stXP">0</div>
+                <div class="stat-sub" id="stLevel">Уровень 1</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Лучшая серия</div>
+                <div class="stat-value" id="stBest">0</div>
+                <div class="stat-sub">дней подряд</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Привычек</div>
+                <div class="stat-value" id="stHabits">0</div>
+                <div class="stat-sub">активных</div>
+            </div>
+        </div>
+
+        <div class="section-title">По категориям</div>
+        <div class="category-bars" id="categoryBars"></div>
+
+        <div class="section-title">Достижения</div>
+        <div class="achievements-grid" id="achievementsGrid"></div>
+
+        <div style="margin-top: 32px; display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="btn" onclick="exportData()">📤 Экспорт</button>
+            <button class="btn" onclick="showImportModal()">📥 Импорт</button>
+            <button class="btn btn-danger" onclick="resetData()">Сбросить всё</button>
+        </div>
+    </div>
+
+    <!-- DIARY TAB -->
+    <div class="tab" id="tab-diary">
+        <div class="section-title">Дневник энергии — <span id="diaryDate"></span></div>
+        <div class="diary-entry">
+            <div class="diary-row">
+                <div class="diary-label">Энергия</div>
+                <div class="rating" id="energyRating"></div>
+            </div>
+            <div class="diary-row">
+                <div class="diary-label">Настроение</div>
+                <div class="rating" id="moodRating"></div>
+            </div>
+            <div class="diary-row">
+                <div class="diary-label">Что помогло</div>
+                <textarea class="diary-textarea" id="helpedInput" placeholder="Что сегодня работало хорошо?"></textarea>
+            </div>
+            <div class="diary-row">
+                <div class="diary-label">Что помешало</div>
+                <textarea class="diary-textarea" id="blockedInput" placeholder="Что отвлекало или мешало?"></textarea>
+            </div>
+            <button class="btn btn-primary" onclick="saveDiary()">Сохранить запись</button>
+        </div>
+
+        <div class="section-title" style="margin-top: 32px;">История</div>
+        <div id="diaryHistory"></div>
+    </div>
+
+    <!-- IDEAS TAB -->
+    <div class="tab" id="tab-ideas">
+        <div class="section-title">Банк идей</div>
+        <p style="color: var(--text-2); font-size: 13px; margin-bottom: 16px;">
+            Сюда скидывай все мысли, идеи и задачи, которые приходят в голову в течение дня. 
+            Это разгружает мозг и не дает отвлекаться на текущие задачи.
+        </p>
+        <div class="ideas-bank">
+            <div class="idea-input-row">
+                <input type="text" id="ideaInput" placeholder="Что у тебя на уме?" onkeypress="if(event.key==='Enter')addIdea()">
+                <button class="btn btn-primary" onclick="addIdea()">Добавить</button>
+            </div>
+            <div class="idea-list" id="ideaList"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal -->
+<div class="modal" id="modal">
+    <div class="modal-content">
+        <h3 id="modalTitle">Импорт данных</h3>
+        <textarea id="modalText" placeholder="Вставьте JSON..."></textarea>
+        <div class="modal-buttons">
+            <button class="btn btn-ghost" onclick="closeModal()">Отмена</button>
+            <button class="btn btn-primary" id="modalAction">OK</button>
+        </div>
+    </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ============ DATA ============
+const WEEK = {
+    monday: { name: 'Понедельник', theme: 'Мета-обучение', category: 'meta', tasks: [
+        { text: 'Изучить технику мета-обучения (25 мин)', priority: 'high' },
+        { text: 'Применить технику к домашке (20 мин)', priority: 'high' },
+        { text: 'Спланировать неделю (15 мин)', priority: 'med' }
+    ]},
+    tuesday: { name: 'Вторник', theme: 'Финансы', category: 'finance', tasks: [
+        { text: 'Прочитать/посмотреть материал (30 мин)', priority: 'high' },
+        { text: 'Внести траты в таблицу', priority: 'med' },
+        { text: 'Изучить одну концепцию (15 мин)', priority: 'low' }
+    ]},
+    wednesday: { name: 'Среда', theme: 'Soft Skills', category: 'soft', tasks: [
+        { text: 'Чтение книги по коммуникации (30 мин)', priority: 'high' },
+        { text: 'Запись речи на диктофон (15 мин)', priority: 'med' },
+        { text: 'Анализ своей речи (15 мин)', priority: 'low' }
+    ]},
+    thursday: { name: 'Четверг', theme: 'Глубокая работа', category: 'deep', tasks: [
+        { text: 'Проект в Notion (45 мин)', priority: 'high' },
+        { text: 'Изучение сложной темы (45 мин)', priority: 'high' }
+    ]},
+    friday: { name: 'Пятница', theme: 'Здоровье', category: 'health', tasks: [
+        { text: 'Изучить тему здоровья (30 мин)', priority: 'med' },
+        { text: 'Растяжка / йога (30 мин)', priority: 'high' }
+    ]},
+    saturday: { name: 'Суббота', theme: 'Рефлексия', category: 'review', tasks: [
+        { text: 'Подвести итоги недели (30 мин)', priority: 'high' },
+        { text: 'Учет расходов', priority: 'med' },
+        { text: 'План на следующую неделю (15 мин)', priority: 'med' }
+    ]},
+    sunday: { name: 'Воскресенье', theme: 'Отдых', category: 'rest', tasks: [
+        { text: 'Прогулка с друзьями', priority: 'high' },
+        { text: 'Подготовиться к понедельнику', priority: 'med' },
+        { text: 'Чтение книги (30 мин)', priority: 'low' }
+    ]}
+};
+
+const ACHIEVEMENTS = [
+    { id: 'first', name: 'Первый шаг', desc: '1 задача', icon: '◉', check: d => d.total >= 1 },
+    { id: 'ten', name: 'Десятка', desc: '10 задач', icon: '◆', check: d => d.total >= 10 },
+    { id: 'fifty', name: 'Полтинник', desc: '50 задач', icon: '★', check: d => d.total >= 50 },
+    { id: 'hundred', name: 'Сотня', desc: '100 задач', icon: '✦', check: d => d.total >= 100 },
+    { id: 'streak3', name: '3 дня', desc: 'Серия 3 дня', icon: '▲', check: d => d.best >= 3 },
+    { id: 'streak7', name: 'Неделя', desc: 'Серия 7 дней', icon: '◈', check: d => d.best >= 7 },
+    { id: 'streak30', name: 'Месяц', desc: 'Серия 30 дней', icon: '●', check: d => d.best >= 30 },
+    { id: 'lvl5', name: 'Рост', desc: 'Уровень 5', icon: '◢', check: d => d.level >= 5 },
+    { id: 'lvl10', name: 'Мастер', desc: 'Уровень 10', icon: '◤', check: d => d.level >= 10 },
+    { id: 'focus1', name: 'Фокус', desc: '1 помидорка', icon: '◐', check: d => d.pomodoros >= 1 },
+    { id: 'focus10', name: 'Концентрация', desc: '10 помидорок', icon: '◑', check: d => d.pomodoros >= 10 },
+    { id: 'diary7', name: 'Рефлексия', desc: '7 записей', icon: '◒', check: d => d.diaryCount >= 7 }
+];
+
+const LEVELS = [
+    { lvl: 1, xp: 0, name: 'Новичок' },
+    { lvl: 2, xp: 100, name: 'Ученик' },
+    { lvl: 3, xp: 250, name: 'Адепт' },
+    { lvl: 4, xp: 500, name: 'Практик' },
+    { lvl: 5, xp: 800, name: 'Эксперт' },
+    { lvl: 6, xp: 1200, name: 'Мастер' },
+    { lvl: 7, xp: 1700, name: 'Гуру' },
+    { lvl: 8, xp: 2500, name: 'Легенда' },
+    { lvl: 9, xp: 3500, name: 'Титан' },
+    { lvl: 10, xp: 5000, name: 'Мастер системы' }
+];
+
+const CATEGORY_NAMES = {
+    meta: 'Мета-обучение', finance: 'Финансы', soft: 'Soft Skills',
+    deep: 'Глубокая работа', health: 'Здоровье', review: 'Рефлексия', rest: 'Отдых'
+};
+
+// ============ STATE ============
+let state = loadState();
+let focusInterval = null;
+let focusTime = 25 * 60;
+let focusTaskKey = null;
+
+function loadState() {
+    const saved = localStorage.getItem('system_v2');
+    if (saved) return JSON.parse(saved);
+    return {
+        tasks: {},
+        subtasks: {},
+        habits: [
+            { id: 'h1', name: 'Сон 8 часов', history: {} },
+            { id: 'h2', name: 'Без телефона утром', history: {} },
+            { id: 'h3', name: '2 литра воды', history: {} }
+        ],
+        ideas: [],
+        diary: {},
+        total: 0,
+        xp: 0,
+        streak: 0,
+        best: 0,
+        lastActive: null,
+        achievements: [],
+        categories: { meta:0, finance:0, soft:0, deep:0, health:0, review:0, rest:0 },
+        pomodoros: 0,
+        minMode: false,
+        weekStart: getWeekStart()
+    };
+}
+
+function saveState() {
+    localStorage.setItem('system_v2', JSON.stringify(state));
+}
+
+function getWeekStart() {
+    const now = new Date();
+    const day = now.getDay();
+    const diff = now.getDate() - day + (day === 0 ? -6 : 1);
+    return new Date(now.setDate(diff)).toDateString();
+}
+
+function todayKey() {
+    return new Date().toISOString().split('T')[0];
+}
+
+function todayDayKey() {
+    const map = { 1:'monday', 2:'tuesday', 3:'wednesday', 4:'thursday', 5:'friday', 6:'saturday', 0:'sunday' };
+    return map[new Date().getDay()];
+}
+
+// ============ NAV ============
+document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.onclick = () => {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+        if (btn.dataset.tab === 'focus') renderFocus();
+        if (btn.dataset.tab === 'stats') renderStats();
+        if (btn.dataset.tab === 'diary') renderDiary();
+        if (btn.dataset.tab === 'ideas') renderIdeas();
+    };
+});
+
+// ============ TASKS ============
+function renderTasks() {
+    const grid = document.getElementById('weekGrid');
+    grid.innerHTML = '';
+    const today = todayDayKey();
+
+    const days = Object.keys(WEEK);
+    const daysToRender = state.minMode ? [today] : days;
+
+    daysToRender.forEach(dayKey => {
+        const day = WEEK[dayKey];
+        const card = document.createElement('div');
+        card.className = 'day-card' + (dayKey === today ? ' today' : '');
+
+        let doneCount = 0;
+        const tasksHTML = day.tasks.map((t, i) => {
+            const key = `${dayKey}_${i}`;
+            const done = state.tasks[key];
+            if (done) doneCount++;
+            const subs = state.subtasks[key] || [];
+            const subsHTML = subs.map((s, si) => `
+                <div class="subtask ${s.done ? 'done' : ''}" onclick="event.stopPropagation(); toggleSubtask('${key}', ${si})">
+                    <div class="subtask-check"></div>
+                    <span>${s.text}</span>
+                </div>
+            `).join('');
+
+            return `
+                <li class="task ${done ? 'done' : ''}" onclick="toggleTask('${key}', '${day.category}')">
+                    <div class="task-check"></div>
+                    <div class="task-content">
+                        <div class="task-text">${t.text}</div>
+                        <div class="task-meta">
+                            <span class="priority-dot priority-${t.priority}"></span>
+                            <span>${t.priority === 'high' ? 'высокий' : t.priority === 'med' ? 'средний' : 'низкий'}</span>
+                            ${subs.length ? `<span>· ${subs.filter(s=>s.done).length}/${subs.length}</span>` : ''}
+                        </div>
+                        ${subsHTML ? `<div class="subtasks">${subsHTML}</div>` : ''}
+                    </div>
+                    <div class="task-actions">
+                        <button class="icon-btn" onclick="event.stopPropagation(); addSubtask('${key}')" title="Подзадача">+</button>
+                    </div>
+                </li>
+            `;
+        }).join('');
+
+        card.innerHTML = `
+            <div class="day-header">
+                <div>
+                    <div class="day-title">${day.name}${dayKey === today ? ' · сегодня' : ''}</div>
+                    <div class="day-theme">${day.theme}</div>
+                </div>
+                <div class="day-progress">${doneCount}/${day.tasks.length}</div>
+            </div>
+            <ul class="task-list">${tasksHTML}</ul>
+        `;
+        grid.appendChild(card);
+    });
+
+    document.getElementById('minModeBanner').classList.toggle('hidden', !state.minMode);
+}
+
+function toggleTask(key, category) {
+    const was = state.tasks[key];
+    state.tasks[key] = !was;
+
+    if (!was) {
+        state.total++;
+        addXP(10);
+        if (state.categories[category] !== undefined) state.categories[category]++;
+        const today = todayKey();
+        checkStreak();
+
+        const dayKey = key.split('_')[0];
+        const day = WEEK[dayKey];
+        const allDone = day.tasks.every((_, i) => state.tasks[`${dayKey}_${i}`]);
+        if (allDone) {
+            addXP(50);
+            toast('✓ День закрыт · +50 XP');
+        } else {
+            toast('+10 XP');
+        }
+    } else {
+        state.total = Math.max(0, state.total - 1);
+        state.xp = Math.max(0, state.xp - 10);
+        if (state.categories[category] !== undefined) state.categories[category] = Math.max(0, state.categories[category] - 1);
+    }
+    saveState();
+    renderTasks();
+    updateHeader();
+    checkAchievements();
+}
+
+function addSubtask(taskKey) {
+    const text = prompt('Текст подзадачи:');
+    if (!text) return;
+    if (!state.subtasks[taskKey]) state.subtasks[taskKey] = [];
+    state.subtasks[taskKey].push({ text, done: false });
+    saveState();
+    renderTasks();
+}
+
+function toggleSubtask(taskKey, idx) {
+    state.subtasks[taskKey][idx].done = !state.subtasks[taskKey][idx].done;
+    saveState();
+    renderTasks();
+}
+
+function toggleMinMode() {
+    state.minMode = !state.minMode;
+    saveState();
+    renderTasks();
+}
+
+// ============ XP / LEVEL / STREAK ============
+function addXP(n) {
+    state.xp += n;
+    saveState();
+    updateHeader();
+}
+
+function getLevel() {
+    let cur = LEVELS[0];
+    for (const l of LEVELS) {
+        if (state.xp >= l.xp) cur = l;
+    }
+    return cur;
+}
+
+function updateHeader() {
+    const lvl = getLevel();
+    document.getElementById('hdrLevel').textContent = lvl.lvl;
+    document.getElementById('hdrXP').textContent = state.xp;
+    document.getElementById('hdrStreak').textContent = state.streak;
+}
+
+function checkStreak() {
+    const today = todayKey();
+    if (state.lastActive === today) return;
+    const yest = new Date();
+    yest.setDate(yest.getDate() - 1);
+    const yk = yest.toISOString().split('T')[0];
+    if (state.lastActive === yk) state.streak++;
+    else state.streak = 1;
+    state.lastActive = today;
+    if (state.streak > state.best) state.best = state.streak;
+    saveState();
+}
+
+// ============ HABITS ============
+function renderHabits() {
+    const list = document.getElementById('habitsList');
+    list.innerHTML = '';
+    state.habits.forEach(h => {
+        const row = document.createElement('div');
+        row.className = 'habit-row';
+
+        let streak = 0;
+        const d = new Date();
+        while (true) {
+            const k = d.toISOString().split('T')[0];
+            if (h.history[k]) { streak++; d.setDate(d.getDate() - 1); }
+            else break;
+        }
+
+        const days = [];
+        for (let i = 13; i >= 0; i--) {
+            const dd = new Date();
+            dd.setDate(dd.getDate() - i);
+            const k = dd.toISOString().split('T')[0];
+            const done = h.history[k];
+            days.push(`<div class="habit-day ${done ? 'done' : ''}" onclick="toggleHabitDay('${h.id}', '${k}')" title="${k}"></div>`);
+        }
+
+        row.innerHTML = `
+            <div class="habit-info">
+                <div class="habit-name">${h.name}</div>
+                <div class="habit-streak">Серия: ${streak} · <span style="cursor:pointer; color: var(--high);" onclick="deleteHabit('${h.id}')">удалить</span></div>
+            </div>
+            <div class="habit-calendar">${days.join('')}</div>
+        `;
+        list.appendChild(row);
+    });
+}
+
+function toggleHabitDay(habitId, dateKey) {
+    const h = state.habits.find(x => x.id === habitId);
+    h.history[dateKey] = !h.history[dateKey];
+    if (!h.history[dateKey]) delete h.history[dateKey];
+    saveState();
+    renderHabits();
+}
+
+function addHabit() {
+    const input = document.getElementById('newHabitInput');
+    const name = input.value.trim();
+    if (!name) return;
+    state.habits.push({ id: 'h' + Date.now(), name, history: {} });
+    input.value = '';
+    saveState();
+    renderHabits();
+}
+
+function deleteHabit(id) {
+    if (!confirm('Удалить привычку?')) return;
+    state.habits = state.habits.filter(h => h.id !== id);
+    saveState();
+    renderHabits();
+}
+
+// ============ FOCUS ============
+function renderFocus() {
+    const today = todayDayKey();
+    const day = WEEK[today];
+    document.getElementById('focusDay').textContent = day.name + ' · ' + day.theme;
+
+    const opts = document.getElementById('focusOptions');
+    opts.innerHTML = '';
+    day.tasks.forEach((t, i) => {
+        const key = `${today}_${i}`;
+        if (state.tasks[key]) return;
+        const btn = document.createElement('button');
+        btn.className = 'focus-task-option';
+        btn.innerHTML = `<span>${t.text}</span><span class="priority-dot priority-${t.priority}"></span>`;
+        btn.onclick = () => selectFocusTask(key, t.text);
+        opts.appendChild(btn);
+    });
+
+    if (!focusTaskKey) {
+        document.getElementById('focusTask').textContent = 'Выбери одну задачу';
+    }
+}
+
+function selectFocusTask(key, text) {
+    focusTaskKey = key;
+    document.getElementById('focusTask').textContent = text;
+    document.getElementById('focusSelect').style.display = 'none';
+}
+
+function startFocus() {
+    if (focusInterval) return;
+    focusInterval = setInterval(() => {
+        focusTime--;
+        updateFocusTimer();
+        if (focusTime <= 0) {
+            clearInterval(focusInterval);
+            focusInterval = null;
+            state.pomodoros++;
+            addXP(25);
+            toast('🍅 Помидорка готова · +25 XP');
+            focusTime = 25 * 60;
+            updateFocusTimer();
+            checkAchievements();
+        }
+    }, 1000);
+}
+
+function pauseFocus() {
+    if (focusInterval) {
+        clearInterval(focusInterval);
+        focusInterval = null;
+    }
+}
+
+function resetFocus() {
+    pauseFocus();
+    focusTime = 25 * 60;
+    updateFocusTimer();
+}
+
+function updateFocusTimer() {
+    const m = Math.floor(focusTime / 60);
+    const s = focusTime % 60;
+    document.getElementById('focusTimer').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+// ============ STATS ============
+function renderStats() {
+    document.getElementById('stTotal').textContent = state.total;
+    document.getElementById('stXP').textContent = state.xp;
+    document.getElementById('stLevel').textContent = 'Уровень ' + getLevel().lvl + ' · ' + getLevel().name;
+    document.getElementById('stBest').textContent = state.best;
+    document.getElementById('stHabits').textContent = state.habits.length;
+
+    const bars = document.getElementById('categoryBars');
+    bars.innerHTML = '';
+    const max = Math.max(1, ...Object.values(state.categories));
+    Object.keys(CATEGORY_NAMES).forEach(cat => {
+        const val = state.categories[cat];
+        const pct = (val / max) * 100;
+        bars.innerHTML += `
+            <div class="category-bar">
+                <div class="category-bar-header">
+                    <span class="category-bar-name">${CATEGORY_NAMES[cat]}</span>
+                    <span class="category-bar-value">${val}</span>
+                </div>
+                <div class="category-bar-track">
+                    <div class="category-bar-fill" style="width: ${pct}%"></div>
+                </div>
+            </div>
+        `;
+    });
+
+    const grid = document.getElementById('achievementsGrid');
+    grid.innerHTML = '';
+    ACHIEVEMENTS.forEach(a => {
+        const unlocked = state.achievements.includes(a.id);
+        grid.innerHTML += `
+            <div class="achievement ${unlocked ? 'unlocked' : ''}">
+                <div class="achievement-icon">${a.icon}</div>
+                <div class="achievement-name">${a.name}</div>
+                <div class="achievement-desc">${a.desc}</div>
+            </div>
+        `;
+    });
+}
+
+function checkAchievements() {
+    const data = {
+        total: state.total,
+        best: state.best,
+        level: getLevel().lvl,
+        pomodoros: state.pomodoros,
+        diaryCount: Object.keys(state.diary).length
+    };
+    ACHIEVEMENTS.forEach(a => {
+        if (!state.achievements.includes(a.id) && a.check(data)) {
+            state.achievements.push(a.id);
+            toast(`◈ Достижение: ${a.name}`);
+        }
+    });
+    saveState();
+}
+
+// ============ DIARY ============
+function renderDiary() {
+    const today = todayKey();
+    document.getElementById('diaryDate').textContent = new Date().toLocaleDateString('ru', { day: 'numeric', month: 'long', weekday: 'long' });
+
+    const entry = state.diary[today] || { energy: 0, mood: 0, helped: '', blocked: '' };
+
+    ['energy', 'mood'].forEach(type => {
+        const cont = document.getElementById(type + 'Rating');
+        cont.innerHTML = '';
+        for (let i = 1; i <= 10; i++) {
+            const btn = document.createElement('button');
+            btn.className = 'rating-btn' + (entry[type] === i ? ' active' : '');
+            btn.textContent = i;
+            btn.onclick = () => {
+                if (!state.diary[today]) state.diary[today] = { energy: 0, mood: 0, helped: '', blocked: '' };
+                state.diary[today][type] = i;
+                saveState();
+                renderDiary();
+            };
+            cont.appendChild(btn);
+        }
+    });
+
+    document.getElementById('helpedInput').value = entry.helped || '';
+    document.getElementById('blockedInput').value = entry.blocked || '';
+
+    const hist = document.getElementById('diaryHistory');
+    hist.innerHTML = '';
+    const dates = Object.keys(state.diary).sort().reverse().slice(0, 7);
+    dates.forEach(d => {
+        const e = state.diary[d];
+        const dateStr = new Date(d).toLocaleDateString('ru', { day: 'numeric', month: 'short' });
+        hist.innerHTML += `
+            <div class="diary-entry">
+                <div class="diary-date">${dateStr} · Энергия ${e.energy}/10 · Настроение ${e.mood}/10</div>
+                ${e.helped ? `<div style="font-size: 13px; margin-bottom: 6px;"><strong style="color: var(--text-1);">Помогло:</strong> ${e.helped}</div>` : ''}
+                ${e.blocked ? `<div style="font-size: 13px;"><strong style="color: var(--text-1);">Помешало:</strong> ${e.blocked}</div>` : ''}
+            </div>
+        `;
+    });
+}
+
+function saveDiary() {
+    const today = todayKey();
+    state.diary[today] = {
+        energy: parseInt([...document.querySelectorAll('#energyRating .rating-btn.active')].map(b => b.textContent)[0] || 0),
+        mood: parseInt([...document.querySelectorAll('#moodRating .rating-btn.active')].map(b => b.textContent)[0] || 0),
+        helped: document.getElementById('helpedInput').value,
+        blocked: document.getElementById('blockedInput').value
+    };
+    saveState();
+    toast('✓ Запись сохранена');
+    renderDiary();
+    checkAchievements();
+}
+
+// ============ IDEAS ============
+function renderIdeas() {
+    const list = document.getElementById('ideaList');
+    list.innerHTML = '';
+    state.ideas.slice().reverse().forEach((idea, idx) => {
+        const realIdx = state.ideas.length - 1 - idx;
+        const el = document.createElement('div');
+        el.className = 'idea-item';
+        el.innerHTML = `
+            <span>${idea.text}</span>
+            <div style="display: flex; gap: 8px; align-items: center;">
+                <span class="idea-time">${idea.time}</span>
+                <button class="icon-btn" onclick="deleteIdea(${realIdx})">×</button>
+            </div>
+        `;
+        list.appendChild(el);
+    });
+}
+
+function addIdea() {
+    const input = document.getElementById('ideaInput');
+    const text = input.value.trim();
+    if (!text) return;
+    const time = new Date().toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' });
+    state.ideas.push({ text, time });
+    input.value = '';
+    saveState();
+    renderIdeas();
+}
+
+function deleteIdea(idx) {
+    state.ideas.splice(idx, 1);
+    saveState();
+    renderIdeas();
+}
+
+// ============ EXPORT / IMPORT ============
+function exportData() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `system-backup-${todayKey()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast('✓ Файл сохранен');
+}
+
+function showImportModal() {
+    document.getElementById('modalTitle').textContent = 'Импорт данных';
+    document.getElementById('modalText').value = '';
+    document.getElementById('modalText').placeholder = 'Вставьте JSON из файла экспорта...';
+    document.getElementById('modalAction').onclick = doImport;
+    document.getElementById('modal').classList.add('active');
+}
+
+function doImport() {
+    try {
+        const data = JSON.parse(document.getElementById('modalText').value);
+        if (!confirm('Заменить текущие данные?')) return;
+        state = data;
+        saveState();
+        closeModal();
+        init();
+        toast('✓ Данные импортированы');
+    } catch (e) {
+        alert('Ошибка формата JSON');
+    }
+}
+
+function resetData() {
+    if (!confirm('Удалить ВСЕ данные?')) return;
+    if (!confirm('Это действие нельзя отменить. Точно?')) return;
+    localStorage.removeItem('system_v2');
+    state = loadState();
+    init();
+    toast('Данные сброшены');
+}
+
+function closeModal() {
+    document.getElementById('modal').classList.remove('active');
+}
+
+// ============ TOAST ============
+let toastTimer;
+function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ============ INIT ============
+function init() {
+    const curWeek = getWeekStart();
+    if (state.weekStart !== curWeek) {
+        if (confirm('Новая неделя. Сбросить задачи?')) {
+            state.tasks = {};
+            state.subtasks = {};
+        }
+        state.weekStart = curWeek;
+        saveState();
+    }
+    renderTasks();
+    renderHabits();
+    updateFocusTimer();
+    updateHeader();
+    checkAchievements();
+}
+
+init();
+</script>
+</body>
+</html>
